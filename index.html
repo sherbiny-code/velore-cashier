@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171923">
+<title>Velore Cashier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23171923'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='58' fill='%23d8b77b'%3EV%3C/text%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+:root{--bg:#f5f4f1;--card:#fff;--ink:#20232b;--muted:#85858d;--gold:#b28a50;--dark:#171923;--line:#ece9e3;--green:#23865b;--red:#cf4e4e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 20%,#34323a,#171923 65%)}
+.login-card{width:min(420px,100%);padding:38px 25px;text-align:center;background:#fff;border-radius:24px;box-shadow:0 20px 70px #0005}
+.logo{font-family:Georgia,serif;font-size:42px;letter-spacing:5px;color:#b28a50;font-weight:bold}.logo-sub{font-size:12px;letter-spacing:4px;color:#8b806e;margin-top:-4px}
+.login-desc{color:#777;margin:25px 0}.google-btn{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;background:white;font-weight:700;color:#333}
+.google-btn img{width:20px;vertical-align:middle;margin-left:10px}
+.topbar{background:var(--dark);color:white;padding:15px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{font-size:25px;letter-spacing:3px}.brand small{display:block;color:#d4c2a4;font-size:10px;letter-spacing:2px}
+.profile{display:flex;align-items:center;gap:10px;font-size:12px}.profile img{width:35px;height:35px;border-radius:50%}.logout{border:1px solid #666;background:transparent;color:white;border-radius:9px;padding:7px 12px}
+.nav{display:flex;gap:7px;padding:12px 4%;background:white;border-bottom:1px solid var(--line);overflow:auto}.nav button{border:0;background:transparent;color:#777;padding:10px 17px;border-radius:10px;white-space:nowrap;font-weight:700}.nav button.active{background:#f2e8d9;color:#76552c}
+main{max-width:1150px;margin:auto;padding:25px 4% 60px}.page-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+h2{font-size:21px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}.stat,.panel,.invoice-card{background:white;border:1px solid var(--line);border-radius:15px;padding:17px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:8px}.stat .unit{font-size:12px;color:#777}
+.panel{margin-bottom:18px}.panel h3{margin:0 0 15px;font-size:16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:12px;font-weight:700;color:#555}
+.field input,.field select{width:100%;padding:11px;border:1px solid #dedbd5;border-radius:10px;background:#fff;outline:none;min-width:0}
+.field input:focus,.field select:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;padding:11px 17px;font-weight:700}
+.primary{background:var(--dark);color:white}.light{background:#f3f0eb;color:#4c4337}.danger{background:#fff0f0;color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{color:#777;background:#faf9f7}tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:#999;padding:30px}.type-pill{padding:4px 9px;border-radius:20px;font-size:11px}.buy{background:#e8f5ed;color:var(--green)}.sell{background:#fff0f0;color:var(--red)}
+.item-row{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px;background:#fff}.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.item-fields{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:9px}.item-total{font-size:12px;color:#777;margin-top:8px}
+.total-box{background:#f5f0e8;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;margin:15px 0}.total-box strong{font-size:23px;color:#806039}
+.invoice-card{margin-bottom:12px}.invoice-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.invoice-number{font-weight:800;color:#85633b}.invoice-meta{color:#888;font-size:12px;margin:8px 0}.invoice-total{font-size:18px;font-weight:800}
+.search{max-width:320px}.toast{position:fixed;bottom:20px;left:20px;z-index:100;background:#222;color:#fff;padding:13px 18px;border-radius:11px;box-shadow:0 5px 25px #0003;font-size:13px}
+#loading{position:fixed;inset:0;background:#171923dd;color:white;z-index:200;display:grid;place-items:center;font-weight:bold}#invoicePrint{display:none}
+@media(max-width:750px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.item-fields{grid-template-columns:1fr 1fr}.profile span{display:none}main{padding-top:18px}}
+@media print{body{background:white}body *{visibility:hidden!important}#invoicePrint,#invoicePrint *{visibility:visible!important}#invoicePrint{display:block!important;position:absolute;inset:0;width:100%;padding:20px;color:#111;background:white}}
+</style>
+</head>
+<body>
+<section id="login"><div class="login-card">
+ <div class="logo">VELORE</div><div class="logo-sub">FRAGRANCES</div><p style="font-size:11px;letter-spacing:3px;color:#b28a50">CASHIER SYSTEM</p>
+ <p class="login-desc">مرحباً بك في نظام إدارة مشترياتك ومبيعاتك ومخزون البرفانات.</p>
+ <button class="google-btn" id="loginBtn"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt=""> تسجيل الدخول باستخدام Google</button>
+ <p class="sub" style="margin-top:18px">بياناتك محفوظة في حسابك السحابي.</p>
+</div></section>
+<div id="app" class="hidden">
+<header class="topbar"><div class="brand"><div><div class="logo">VELORE</div><small>FRAGRANCES</small></div><span style="color:#d7bd91;font-size:12px">CASHIER</span></div>
+<div class="profile"><img id="userPhoto" alt=""><span id="userName"></span><button class="logout" id="logoutBtn">خروج</button></div></header>
+<nav class="nav"><button class="active" data-tab="home">الرئيسية</button><button data-tab="stock">المخزن</button><button data-tab="record">تسجيل</button><button data-tab="invoices">الفواتير</button></nav>
+<main>
+<section id="homePage"><div class="page-title"><div><h2>لوحة التحكم</h2><div class="sub">ملخص حركة Velore Fragrances</div></div></div>
+<div class="stats"><div class="stat"><small>أصناف المخزن</small><strong id="sProducts">0</strong><span class="unit">صنف</span></div><div class="stat"><small>إجمالي المتبقي</small><strong id="sStock">0</strong><span class="unit">جرام</span></div><div class="stat"><small>إجمالي المشتريات</small><strong id="sBuy">0</strong><span class="unit">جنيه</span></div><div class="stat"><small>إجمالي المبيعات</small><strong id="sSell">0</strong><span class="unit">جنيه</span></div></div>
+<div class="panel"><h3>آخر الفواتير</h3><div id="recentInvoices"></div></div></section>
+<section id="stockPage" class="hidden"><div class="page-title"><div><h2>المخزن</h2><div class="sub">متابعة الكميات بالجرام لكل صنف</div></div><input id="stockSearch" class="search" placeholder="ابحث عن صنف..."></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>اسم الصنف</th><th>إجمالي الشراء</th><th>إجمالي البيع</th><th>المتبقي</th><th>قيمة المبيعات</th></tr></thead><tbody id="stockRows"></tbody></table></div></div></section>
+<section id="recordPage" class="hidden"><div class="page-title"><div><h2 id="recordTitle">تسجيل فاتورة</h2><div class="sub">أدخل الأصناف وسيتم حساب المبالغ تلقائياً</div></div></div>
+<div class="panel"><div class="grid2"><div class="field"><label>نوع الفاتورة</label><select id="invoiceType"><option value="buy">شراء</option><option value="sell">بيع</option></select></div><div class="field"><label>التاريخ</label><input id="invoiceDate" type="date"></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><h3 style="margin:0">أصناف الفاتورة</h3><button class="btn light" id="addItemBtn">＋ صنف</button></div>
+<div id="itemsContainer"></div><div class="total-box"><span>إجمالي الفاتورة</span><strong id="grandTotal">0.00 ج.م</strong></div>
+<div class="field"><label>ملاحظات (اختياري)</label><input id="invoiceNotes" placeholder="ملاحظات الفاتورة"></div>
+<div class="actions"><button class="btn primary" id="saveInvoiceBtn">حفظ الفاتورة</button><button class="btn light" id="cancelEditBtn" style="display:none">إلغاء التعديل</button></div></div></section>
+<section id="invoicesPage" class="hidden"><div class="page-title"><div><h2>الفواتير</h2><div class="sub">جميع فواتير الشراء والبيع</div></div><input id="invoiceSearch" class="search" placeholder="بحث برقم الفاتورة أو الصنف"></div><div id="invoiceList"></div></section>
+</main></div>
+<div id="invoicePrint"></div><div id="loading" class="hidden">جاري تحميل البيانات...</div><div id="toast" class="toast hidden"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,collection,doc,updateDoc,deleteDoc,onSnapshot,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* استبدل apiKey بمفتاح تطبيق الويب من إعدادات Firebase */
+const firebaseConfig={
+ apiKey:"ضع_API_KEY_هنا",
+ authDomain:"sherbiny-control-c78f2.firebaseapp.com",
+ projectId:"sherbiny-control-c78f2",
+ storageBucket:"sherbiny-control-c78f2.firebasestorage.app",
+ messagingSenderId:"341848090147",
+ appId:"1:341848090147:web:feeb2692d8f378dba97396",
+ measurementId:"G-VSLXYR6CDQ"
+};
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),db=getFirestore(fb),provider=new GoogleAuthProvider();
+provider.setCustomParameters({prompt:"select_account"});
+let currentUser=null,invoices=[],unsubscribe=null,editingId=null;
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString("en-EG",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
+const grams=n=>(Number(n)||0).toLocaleString("en-EG",{maximumFractionDigits:3})+" جم";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const userInvoices=()=>collection(db,"users",currentUser.uid,"invoices");
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3500)}
+function loading(v){$("loading").classList.toggle("hidden",!v)}
+function errorText(e){const m={"auth/unauthorized-domain":"أضف نطاق الموقع في Firebase Authorized domains.","auth/popup-blocked":"المتصفح منع نافذة الدخول. جرّب السماح بالنوافذ المنبثقة.","permission-denied":"راجع صلاحيات Firestore Rules.","unavailable":"تحقق من اتصال الإنترنت."};return m[e.code]||e.message||"حدث خطأ"}
+$("loginBtn").onclick=async()=>{try{if(firebaseConfig.apiKey==="ضع_API_KEY_هنا")throw Error("أضف API Key من إعدادات Firebase أولاً");loading(true);if(/Android|iPhone|iPad/i.test(navigator.userAgent))await signInWithRedirect(auth,provider);else await signInWithPopup(auth,provider)}catch(e){toast(errorText(e));loading(false)}};
+$("logoutBtn").onclick=()=>signOut(auth);getRedirectResult(auth).catch(e=>toast(errorText(e)));
+onAuthStateChanged(auth,user=>{currentUser=user;if(user){$("login").classList.add("hidden");$("app").classList.remove("hidden");$("userName").textContent=user.displayName||user.email;$("userPhoto").src=user.photoURL||"";listenInvoices()}else{if(unsubscribe){unsubscribe();unsubscribe=null}invoices=[];$("app").classList.add("hidden");$("login").classList.remove("hidden")}loading(false)});
+function listenInvoices(){if(unsubscribe)unsubscribe();loading(true);unsubscribe=onSnapshot(userInvoices(),snap=>{invoices=snap.docs.map(d=>({id:d.id,...d.data()}));invoices.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)||b.invoiceNo-a.invoiceNo);renderAll();loading(false)},e=>{loading(false);toast(errorText(e))})}
+function getStock(excludeId=null){const map={};invoices.filter(x=>x.id!==excludeId).forEach(inv=>(inv.items||[]).forEach(it=>{const key=it.name.trim().toLocaleLowerCase("ar");if(!map[key])map[key]={name:it.name,bought:0,sold:0,salesValue:0};if(inv.type==="buy")map[key].bought+=Number(it.qty);else{map[key].sold+=Number(it.qty);map[key].salesValue+=Number(it.total)}}));Object.values(map).forEach(x=>x.remaining=x.bought-x.sold);return map}
+function renderAll(){renderStock();renderDashboard();renderInvoices()}
+function renderStock(){const map=getStock(),q=$("stockSearch").value.trim().toLowerCase(),rows=Object.values(map).filter(x=>x.name.toLowerCase().includes(q));$("stockRows").innerHTML=rows.length?rows.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${grams(x.bought)}</td><td>${grams(x.sold)}</td><td><b style="color:${x.remaining<0?'var(--red)':'var(--green)'}">${grams(x.remaining)}</b></td><td>${money(x.salesValue)}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">لا توجد أصناف حتى الآن</td></tr>`}
+$("stockSearch").oninput=renderStock;
+function invoiceSummary(inv){return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)"><div><b>#${inv.invoiceNo}</b><div class="invoice-meta">${inv.type==="buy"?"شراء":"بيع"} · ${esc(inv.date||"")}</div></div><b>${money(inv.total)}</b></div>`}
+function renderDashboard(){const vals=Object.values(getStock());$("sProducts").textContent=vals.length;$("sStock").textContent=grams(vals.reduce((a,x)=>a+x.remaining,0));$("sBuy").textContent=money(invoices.filter(x=>x.type==="buy").reduce((a,x)=>a+x.total,0));$("sSell").textContent=money(invoices.filter(x=>x.type==="sell").reduce((a,x)=>a+x.total,0));$("recentInvoices").innerHTML=invoices.slice(0,5).map(invoiceSummary).join("")||'<div class="empty">لا توجد فواتير حتى الآن</div>'}
+function showTab(tab){["home","stock","record","invoices"].forEach(x=>$(x+"Page").classList.toggle("hidden",x!==tab));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="record"&&!editingId)resetForm();if(tab==="invoices")renderInvoices()}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function resetForm(){editingId=null;$("recordTitle").textContent="تسجيل فاتورة";$("saveInvoiceBtn").textContent="حفظ الفاتورة";$("cancelEditBtn").style.display="none";$("invoiceType").disabled=false;$("invoiceType").value="buy";$("invoiceDate").value=new Date().toISOString().slice(0,10);$("invoiceNotes").value="";$("itemsContainer").innerHTML="";addItem();calcTotal()}
+function addItem(item={}){const row=document.createElement("div");row.className="item-row";row.innerHTML=`<div class="item-head"><b>صنف جديد</b><button type="button" class="btn danger removeItem">حذف</button></div><div class="item-fields"><div class="field"><label>اسم البرفان</label><input class="item-name" placeholder="مثال: مسك أبيض" value="${esc(item.name||"")}"></div><div class="field"><label>الكمية (جرام)</label><input class="item-qty" type="number" min="0.001" step="0.001" placeholder="0" value="${item.qty??""}"></div><div class="field"><label>سعر الجرام (جنيه)</label><input class="item-price" type="number" min="0" step="0.01" placeholder="0" value="${item.price??""}"></div><div class="field"><label>المبلغ</label><input class="item-total-field" readonly value="${item.total?money(item.total):"0.00 ج.م"}"></div></div><div class="item-total">المبلغ = الكمية × سعر الجرام</div>`;$("itemsContainer").appendChild(row);row.querySelector(".removeItem").onclick=()=>{row.remove();calcTotal()};row.querySelectorAll(".item-qty,.item-price,.item-name").forEach(el=>el.addEventListener("input",calcTotal));calcTotal()}
+$("addItemBtn").onclick=()=>addItem();$("cancelEditBtn").onclick=()=>{resetForm();showTab("invoices")};
+function readItems(){return [...$("itemsContainer").querySelectorAll(".item-row")].map(row=>{const name=row.querySelector(".item-name").value.trim(),qty=Number(row.querySelector(".item-qty").value),price=Number(row.querySelector(".item-price").value);return{name,qty,price,total:qty*price}})}
+function calcTotal(){let total=0;$("itemsContainer").querySelectorAll(".item-row").forEach(row=>{const q=Number(row.querySelector(".item-qty").value)||0,p=Number(row.querySelector(".item-price").value)||0,amount=q*p;total+=amount;row.querySelector(".item-total-field").value=money(amount)});$("grandTotal").textContent=money(total)}
+$("saveInvoiceBtn").onclick=saveInvoice;
+async function saveInvoice(){const type=$("invoiceType").value,items=readItems();if(!items.length||items.some(x=>!x.name||!Number.isFinite(x.qty)||x.qty<=0||!Number.isFinite(x.price)||x.price<0)){toast("راجع أسماء الأصناف والكميات والأسعار.");return}const total=items.reduce((a,x)=>a+x.total,0);if(!Number.isFinite(total)){toast("هناك قيمة غير صحيحة.");return}
+if(type==="sell"){const stock=getStock(editingId),needed={};items.forEach(x=>{const k=x.name.toLocaleLowerCase("ar");needed[k]=(needed[k]||0)+x.qty});for(const[key,qty]of Object.entries(needed)){const available=stock[key]?.remaining||0;if(qty>available+0.000001){toast(`الكمية غير كافية للصنف ${key}. المتاح ${grams(available)}`);return}}}
+const data={type,items,total,date:$("invoiceDate").value,notes:$("invoiceNotes").value.trim(),updatedAt:serverTimestamp()};
+try{loading(true);if(editingId){await updateDoc(doc(db,"users",currentUser.uid,"invoices",editingId),data);toast("تم تعديل الفاتورة")}else{const counterRef=doc(db,"users",currentUser.uid,"meta","counter"),newRef=doc(userInvoices());await runTransaction(db,async tx=>{const c=await tx.get(counterRef),next=(c.exists()?Number(c.data().lastNumber)||0:0)+1;tx.set(counterRef,{lastNumber:next},{merge:true});tx.set(newRef,{...data,invoiceNo:next,createdAt:serverTimestamp()})});toast("تم حفظ الفاتورة")}resetForm();showTab("invoices")}catch(e){toast(errorText(e))}finally{loading(false)}}
+function renderInvoices(){const q=($("invoiceSearch").value||"").trim().toLowerCase(),list=invoices.filter(inv=>String(inv.invoiceNo).includes(q)||(inv.items||[]).some(x=>x.name.toLowerCase().includes(q)));$("invoiceList").innerHTML=list.length?list.map(inv=>`<div class="invoice-card"><div class="invoice-head"><div><span class="invoice-number">فاتورة رقم #${inv.invoiceNo}</span> <span class="type-pill ${inv.type==="buy"?"buy":"sell"}">${inv.type==="buy"?"شراء":"بيع"}</span><div class="invoice-meta">${esc(inv.date||"")} · ${(inv.items||[]).length} أصناف</div></div><div class="invoice-total">${money(inv.total)}</div></div><div class="actions" style="margin-top:12px"><button class="btn light" data-action="view" data-id="${inv.id}">عرض</button><button class="btn light" data-action="edit" data-id="${inv.id}">تعديل</button><button class="btn light" data-action="print" data-id="${inv.id}">طباعة / PDF</button><button class="btn danger" data-action="delete" data-id="${inv.id}">حذف</button></div></div>`).join(""):'<div class="panel empty">لا توجد فواتير مطابقة</div>'}
+$("invoiceSearch").oninput=renderInvoices;
+$("invoiceList").onclick=async e=>{const b=e.target.closest("button[data-action]");if(!b)return;const inv=invoices.find(x=>x.id===b.dataset.id);if(!inv)return;const action=b.dataset.action;if(action==="view"||action==="print"){printInvoice(inv);if(action==="view")window.print()}if(action==="edit"){editingId=inv.id;$("recordTitle").textContent="تعديل الفاتورة #"+inv.invoiceNo;$("saveInvoiceBtn").textContent="حفظ التعديلات";$("cancelEditBtn").style.display="inline-block";$("invoiceType").disabled=true;$("invoiceType").value=inv.type;$("invoiceDate").value=inv.date||"";$("invoiceNotes").value=inv.notes||"";$("itemsContainer").innerHTML="";inv.items.forEach(x=>addItem(x));showTab("record")}if(action==="delete"){if(!confirm(`هل تريد حذف الفاتورة رقم ${inv.invoiceNo}؟`))return;try{loading(true);await deleteDoc(doc(db,"users",currentUser.uid,"invoices",inv.id));toast("تم حذف الفاتورة")}catch(err){toast(errorText(err))}finally{loading(false)}}};
+function printInvoice(inv){const lines=(inv.items||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${grams(x.qty)}</td><td>${money(x.price)}</td><td>${money(x.total)}</td></tr>`).join("");$("invoicePrint").innerHTML=`<div style="text-align:center;border-bottom:2px solid #b28a50;padding-bottom:15px"><div style="font-family:Georgia;font-size:38px;letter-spacing:5px;color:#a27a43">VELORE</div><div style="letter-spacing:4px;font-size:11px">FRAGRANCES</div><h2 style="margin-top:20px">فاتورة ${inv.type==="buy"?"شراء":"بيع"}</h2></div><div style="display:flex;justify-content:space-between;margin:20px 0"><b>رقم الفاتورة: #${inv.invoiceNo}</b><b>التاريخ: ${esc(inv.date||"")}</b></div><table style="width:100%;border-collapse:collapse"><thead><tr><th>م</th><th>الصنف</th><th>الكمية</th><th>سعر الجرام</th><th>المبلغ</th></tr></thead><tbody>${lines}</tbody></table><div style="text-align:left;font-size:21px;font-weight:bold;margin-top:25px">الإجمالي: ${money(inv.total)}</div>${inv.notes?`<p>ملاحظات: ${esc(inv.notes)}</p>`:""}<div style="text-align:center;margin-top:65px;color:#987447">Velore Fragrances · شكراً لتعاملكم معنا</div>`;window.print()}
+$("invoiceDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
