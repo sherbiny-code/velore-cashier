@@ -6,7 +6,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171923">
 <title>VELORE CASHIER</title>
+
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23171923'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='58' fill='%23d8b77b'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Velore">
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
 :root{--bg:#f5f4f1;--card:#fff;--ink:#20232b;--muted:#85858d;--gold:#b28a50;--dark:#171923;--line:#ece9e3;--green:#23865b;--red:#cf4e4e}
@@ -250,7 +258,6 @@ getFirestore,collection,doc,updateDoc,
 deleteDoc,onSnapshot,runTransaction,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-/* إعدادات مشروع Velore Cashier الجديد */
 const firebaseConfig = {
 apiKey: "AIzaSyB04aoMCQ1TjgJrv3mLNr_UpNpjVbD0v4k",
 authDomain: "velore-cashier-e3e81.firebaseapp.com",
@@ -265,7 +272,6 @@ const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb);
 const db = getFirestore(fb);
 const provider = new GoogleAuthProvider();
-
 provider.setCustomParameters({prompt:"select_account"});
 
 let currentUser = null;
@@ -288,11 +294,7 @@ maximumFractionDigits:3
 
 const esc = s =>
 String(s??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"\'":"&#39;"
 }[c]));
 
 const normalizeName = name =>
@@ -322,7 +324,6 @@ const messages={
 return messages[e.code]||e.message||"حدث خطأ غير معروف.";
 }
 
-/* تسجيل الدخول */
 $("loginBtn").onclick=async()=>{
 try{
 loading(true);
@@ -347,10 +348,8 @@ toast(errorText(e));
 loading(false);
 });
 
-/* مراقبة حالة المستخدم */
 onAuthStateChanged(auth,user=>{
 currentUser=user;
-
 if(user){
 $("login").classList.add("hidden");
 $("app").classList.remove("hidden");
@@ -358,10 +357,7 @@ $("userName").textContent=user.displayName||user.email;
 $("userPhoto").src=user.photoURL||"";
 listenInvoices();
 }else{
-if(unsubscribe){
-unsubscribe();
-unsubscribe=null;
-}
+if(unsubscribe){unsubscribe();unsubscribe=null;}
 invoices=[];
 $("app").classList.add("hidden");
 $("login").classList.remove("hidden");
@@ -369,47 +365,32 @@ loading(false);
 }
 });
 
-/* تحميل الفواتير من قاعدة البيانات */
 function listenInvoices(){
 if(unsubscribe)unsubscribe();
 loading(true);
-
 unsubscribe=onSnapshot(userInvoices(),snap=>{
 invoices=snap.docs.map(d=>({id:d.id,...d.data()}));
-
 invoices.sort((a,b)=>
 (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)||
 (Number(b.invoiceNo)||0)-(Number(a.invoiceNo)||0)
 );
-
 renderAll();
 loading(false);
-
 },e=>{
 loading(false);
 toast(errorText(e));
 });
 }
 
-/* حساب المخزون */
 function getStock(excludeId=null){
 const map={};
-
 invoices.filter(x=>x.id!==excludeId).forEach(inv=>{
 (inv.items||[]).forEach(it=>{
 const key=normalizeName(it.name);
-
 if(!key)return;
-
 if(!map[key]){
-map[key]={
-name:it.name,
-bought:0,
-sold:0,
-salesValue:0
-};
+map[key]={name:it.name,bought:0,sold:0,salesValue:0};
 }
-
 if(inv.type==="buy"){
 map[key].bought+=Number(it.qty)||0;
 }else{
@@ -418,11 +399,9 @@ map[key].salesValue+=Number(it.total)||0;
 }
 });
 });
-
 Object.values(map).forEach(x=>{
 x.remaining=x.bought-x.sold;
 });
-
 return map;
 }
 
@@ -432,15 +411,12 @@ renderDashboard();
 renderInvoices();
 }
 
-/* عرض المخزون */
 function renderStock(){
 const map=getStock();
 const q=$("stockSearch").value.trim().toLowerCase();
-
 const rows=Object.values(map).filter(x=>
 x.name.toLowerCase().includes(q)
 );
-
 $("stockRows").innerHTML=rows.length
 ?rows.map(x=>`
 <tr>
@@ -453,7 +429,6 @@ $("stockRows").innerHTML=rows.length
 `).join("")
 :`<tr><td colspan="5" class="empty">لا توجد أصناف حتى الآن</td></tr>`;
 }
-
 $("stockSearch").oninput=renderStock;
 
 function invoiceSummary(inv){
@@ -464,45 +439,27 @@ return `
 <div class="invoice-meta">${inv.type==="buy"?"شراء":"بيع"} · ${esc(inv.date||"")}</div>
 </div>
 <b>${money(inv.total)}</b>
-</div>
-`;
+</div>`;
 }
 
-/* لوحة التحكم */
 function renderDashboard(){
 const vals=Object.values(getStock());
-
 $("sProducts").textContent=vals.length;
-
-$("sStock").textContent=grams(
-vals.reduce((a,x)=>a+x.remaining,0)
-);
-
-$("sBuy").textContent=money(
-invoices.filter(x=>x.type==="buy")
-.reduce((a,x)=>a+(Number(x.total)||0),0)
-);
-
-$("sSell").textContent=money(
-invoices.filter(x=>x.type==="sell")
-.reduce((a,x)=>a+(Number(x.total)||0),0)
-);
-
+$("sStock").textContent=grams(vals.reduce((a,x)=>a+x.remaining,0));
+$("sBuy").textContent=money(invoices.filter(x=>x.type==="buy").reduce((a,x)=>a+(Number(x.total)||0),0));
+$("sSell").textContent=money(invoices.filter(x=>x.type==="sell").reduce((a,x)=>a+(Number(x.total)||0),0));
 $("recentInvoices").innerHTML=
 invoices.slice(0,5).map(invoiceSummary).join("")||
 '<div class="empty">لا توجد فواتير حتى الآن</div>';
 }
 
-/* التنقل بين الصفحات */
 function showTab(tab){
 ["home","stock","record","invoices"].forEach(x=>{
 $(x+"Page").classList.toggle("hidden",x!==tab);
 });
-
 document.querySelectorAll(".nav button").forEach(b=>{
 b.classList.toggle("active",b.dataset.tab===tab);
 });
-
 if(tab==="record"&&!editingId)resetForm();
 if(tab==="invoices")renderInvoices();
 }
@@ -511,10 +468,8 @@ document.querySelectorAll(".nav button").forEach(b=>{
 b.onclick=()=>showTab(b.dataset.tab);
 });
 
-/* نموذج الفاتورة */
 function resetForm(){
 editingId=null;
-
 $("recordTitle").textContent="تسجيل فاتورة";
 $("saveInvoiceBtn").textContent="حفظ الفاتورة";
 $("cancelEditBtn").style.display="none";
@@ -523,7 +478,6 @@ $("invoiceType").value="buy";
 $("invoiceDate").value=new Date().toLocaleDateString("en-CA");
 $("invoiceNotes").value="";
 $("itemsContainer").innerHTML="";
-
 addItem();
 calcTotal();
 }
@@ -531,7 +485,6 @@ calcTotal();
 function addItem(item={}){
 const row=document.createElement("div");
 row.className="item-row";
-
 row.innerHTML=`
 <div class="item-head">
 <b>صنف جديد</b>
@@ -555,20 +508,15 @@ row.innerHTML=`
 <input class="item-total-field" readonly value="${item.total?money(item.total):"0.00 ج.م"}">
 </div>
 </div>
-<div class="item-total">المبلغ = الكمية × سعر الجرام</div>
-`;
-
+<div class="item-total">المبلغ = الكمية × سعر الجرام</div>`;
 $("itemsContainer").appendChild(row);
-
 row.querySelector(".removeItem").onclick=()=>{
 row.remove();
 calcTotal();
 };
-
 row.querySelectorAll(".item-qty,.item-price,.item-name").forEach(el=>{
 el.addEventListener("input",calcTotal);
 });
-
 calcTotal();
 }
 
@@ -584,69 +532,49 @@ return [...$("itemsContainer").querySelectorAll(".item-row")].map(row=>{
 const name=row.querySelector(".item-name").value.trim();
 const qty=Number(row.querySelector(".item-qty").value);
 const price=Number(row.querySelector(".item-price").value);
-
-return{
-name,
-qty,
-price,
-total:qty*price
-};
+return{name,qty,price,total:qty*price};
 });
 }
 
 function calcTotal(){
 let total=0;
-
 $("itemsContainer").querySelectorAll(".item-row").forEach(row=>{
 const q=Number(row.querySelector(".item-qty").value)||0;
 const p=Number(row.querySelector(".item-price").value)||0;
 const amount=q*p;
-
 total+=amount;
 row.querySelector(".item-total-field").value=money(amount);
 });
-
 $("grandTotal").textContent=money(total);
 }
 
-/* حفظ الفاتورة */
 $("saveInvoiceBtn").onclick=saveInvoice;
 
 async function saveInvoice(){
 const type=$("invoiceType").value;
 const items=readItems();
-
 if(!items.length||items.some(x=>
-!x.name||
-!Number.isFinite(x.qty)||
-x.qty<=0||
-!Number.isFinite(x.price)||
-x.price<0
+!x.name||!Number.isFinite(x.qty)||x.qty<=0||
+!Number.isFinite(x.price)||x.price<0
 )){
 toast("راجع أسماء الأصناف والكميات والأسعار.");
 return;
 }
-
 const total=items.reduce((a,x)=>a+x.total,0);
-
 if(!Number.isFinite(total)){
 toast("هناك قيمة غير صحيحة.");
 return;
 }
 
-/* التأكد من توفر الكمية عند البيع */
 if(type==="sell"){
 const stock=getStock(editingId);
 const needed={};
-
 items.forEach(x=>{
 const k=normalizeName(x.name);
 needed[k]=(needed[k]||0)+x.qty;
 });
-
 for(const[key,qty]of Object.entries(needed)){
 const available=stock[key]?.remaining||0;
-
 if(qty>available+0.000001){
 toast(`الكمية غير كافية للصنف ${key}. المتاح ${grams(available)}`);
 return;
@@ -655,9 +583,7 @@ return;
 }
 
 const data={
-type,
-items,
-total,
+type,items,total,
 date:$("invoiceDate").value,
 notes:$("invoiceNotes").value.trim(),
 updatedAt:serverTimestamp()
@@ -665,37 +591,22 @@ updatedAt:serverTimestamp()
 
 try{
 loading(true);
-
 if(editingId){
-await updateDoc(
-doc(db,"users",currentUser.uid,"invoices",editingId),
-data
-);
+await updateDoc(doc(db,"users",currentUser.uid,"invoices",editingId),data);
 toast("تم تعديل الفاتورة");
-
 }else{
 const counterRef=doc(db,"users",currentUser.uid,"meta","counter");
 const newRef=doc(userInvoices());
-
 await runTransaction(db,async tx=>{
 const c=await tx.get(counterRef);
 const next=(c.exists()?Number(c.data().lastNumber)||0:0)+1;
-
 tx.set(counterRef,{lastNumber:next},{merge:true});
-
-tx.set(newRef,{
-...data,
-invoiceNo:next,
-createdAt:serverTimestamp()
+tx.set(newRef,{...data,invoiceNo:next,createdAt:serverTimestamp()});
 });
-});
-
 toast("تم حفظ الفاتورة");
 }
-
 resetForm();
 showTab("invoices");
-
 }catch(e){
 toast(errorText(e));
 }finally{
@@ -703,15 +614,12 @@ loading(false);
 }
 }
 
-/* عرض الفواتير */
 function renderInvoices(){
 const q=($("invoiceSearch").value||"").trim().toLowerCase();
-
 const list=invoices.filter(inv=>
 String(inv.invoiceNo).includes(q)||
-(inv.items||[]).some(x=>x.name.toLowerCase().includes(q))
+(inv.items||[]).some(x=>String(x.name||"").toLowerCase().includes(q))
 );
-
 $("invoiceList").innerHTML=list.length
 ?list.map(inv=>`
 <div class="invoice-card">
@@ -729,30 +637,22 @@ $("invoiceList").innerHTML=list.length
 <button class="btn light" data-action="print" data-id="${inv.id}">طباعة / PDF</button>
 <button class="btn danger" data-action="delete" data-id="${inv.id}">حذف</button>
 </div>
-</div>
-`).join("")
+</div>`).join("")
 :'<div class="panel empty">لا توجد فواتير مطابقة</div>';
 }
-
 $("invoiceSearch").oninput=renderInvoices;
 
-/* أزرار الفواتير */
 $("invoiceList").onclick=async e=>{
 const b=e.target.closest("button[data-action]");
 if(!b)return;
-
 const inv=invoices.find(x=>x.id===b.dataset.id);
 if(!inv)return;
-
 const action=b.dataset.action;
 
-if(action==="view"||action==="print"){
-printInvoice(inv);
-}
+if(action==="view"||action==="print")printInvoice(inv);
 
 if(action==="edit"){
 editingId=inv.id;
-
 $("recordTitle").textContent="تعديل الفاتورة #"+inv.invoiceNo;
 $("saveInvoiceBtn").textContent="حفظ التعديلات";
 $("cancelEditBtn").style.display="inline-block";
@@ -761,24 +661,16 @@ $("invoiceType").value=inv.type;
 $("invoiceDate").value=inv.date||"";
 $("invoiceNotes").value=inv.notes||"";
 $("itemsContainer").innerHTML="";
-
-inv.items.forEach(x=>addItem(x));
-
+(inv.items||[]).forEach(x=>addItem(x));
 showTab("record");
 }
 
 if(action==="delete"){
 if(!confirm(`هل تريد حذف الفاتورة رقم ${inv.invoiceNo}؟`))return;
-
 try{
 loading(true);
-
-await deleteDoc(
-doc(db,"users",currentUser.uid,"invoices",inv.id)
-);
-
+await deleteDoc(doc(db,"users",currentUser.uid,"invoices",inv.id));
 toast("تم حذف الفاتورة");
-
 }catch(err){
 toast(errorText(err));
 }finally{
@@ -787,7 +679,6 @@ loading(false);
 }
 };
 
-/* طباعة الفاتورة */
 function printInvoice(inv){
 const lines=(inv.items||[]).map((x,i)=>`
 <tr>
@@ -796,8 +687,7 @@ const lines=(inv.items||[]).map((x,i)=>`
 <td>${grams(x.qty)}</td>
 <td>${money(x.price)}</td>
 <td>${money(x.total)}</td>
-</tr>
-`).join("");
+</tr>`).join("");
 
 $("invoicePrint").innerHTML=`
 <div style="text-align:center;border-bottom:2px solid #b28a50;padding-bottom:15px">
@@ -805,42 +695,36 @@ $("invoicePrint").innerHTML=`
 <div style="letter-spacing:4px;font-size:11px">FRAGRANCES</div>
 <h2 style="margin-top:20px">فاتورة ${inv.type==="buy"?"شراء":"بيع"}</h2>
 </div>
-
 <div style="display:flex;justify-content:space-between;margin:20px 0">
 <b>رقم الفاتورة: #${inv.invoiceNo}</b>
 <b>التاريخ: ${esc(inv.date||"")}</b>
 </div>
-
 <table style="width:100%;border-collapse:collapse">
-<thead>
-<tr>
-<th>م</th>
-<th>الصنف</th>
-<th>الكمية</th>
-<th>سعر الجرام</th>
-<th>المبلغ</th>
-</tr>
-</thead>
+<thead><tr><th>م</th><th>الصنف</th><th>الكمية</th><th>سعر الجرام</th><th>المبلغ</th></tr></thead>
 <tbody>${lines}</tbody>
 </table>
-
 <div style="text-align:left;font-size:21px;font-weight:bold;margin-top:25px">
 الإجمالي: ${money(inv.total)}
 </div>
-
 ${inv.notes?`<p>ملاحظات: ${esc(inv.notes)}</p>`:""}
-
 <div style="text-align:center;margin-top:65px;color:#987447">
 Velore Fragrances · شكراً لتعاملكم معنا
-</div>
-`;
-
+</div>`;
 window.print();
 }
 
-/* التاريخ الافتراضي */
 $("invoiceDate").value=new Date().toLocaleDateString("en-CA");
-
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .then(registration => console.log("Velore PWA ready:", registration.scope))
+      .catch(error => console.error("Velore PWA registration failed:", error));
+  });
+}
+</script>
+
 </body>
 </html>
