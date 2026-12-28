@@ -645,8 +645,12 @@ async function saveInvoice() {
       await runTransaction(db, async tx => {
         const c = await tx.get(counter);
 
-        const next =
-          (c.exists() ? Number(c.data().lastNumber) || 0 : 0) + 1;
+        // بداية الترقيم من 1001، مع استمرار أي عدّاد أعلى من ذلك
+        const previous = c.exists()
+          ? Number(c.data().lastNumber) || 1000
+          : 1000;
+
+        const next = Math.max(previous, 1000) + 1;
 
         tx.set(counter, { lastNumber: next }, { merge: true });
 
@@ -657,7 +661,7 @@ async function saveInvoice() {
         });
       });
 
-      toast("تم حفظ الفاتورة");
+      toast("تم حفظ الفاتورة بنجاح");
     }
 
     resetForm();
